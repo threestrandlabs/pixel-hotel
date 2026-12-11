@@ -8,7 +8,7 @@ export const TILE = {
   VOID: 4,
 };
 
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 // Grid is row-major: grid[y][x]
 export function makeRoomGrid(w, h, { doors = [], windows = [], cutouts = [] } = {}) {
@@ -471,12 +471,13 @@ export const CATALOGUE = [
     category: 'lighting',
     footprint: { w: 1, h: 1 },
     seat: false,
+    wallMount: true, // hangs on a back wall; see isOnWall() in inventory.js
     lightSource: true,
     interaction: 'toggle_light',
     emissive: { color: '#ff6ad5', radius: 64, intensity: 0.45 },
     spriteKey: 'neonSign',
     unlockRequires: 'quest_place',
-    description: 'A glowing art-deco electric neon sign mounted on an iron frame.',
+    description: 'A glowing art-deco electric neon sign that hangs on a wall.',
   },
   {
     id: 'jukebox',
@@ -552,7 +553,7 @@ export const CATALOGUE = [
   { id: 'wine_wall', name: 'Grand Wine Wall', price: 80, category: 'decor', footprint: { w: 2, h: 1 }, seat: false, interaction: 'use', spriteKey: 'wineWall', unlockRequires: null, description: 'Floor-to-ceiling temperature-controlled mahogany wine bottle cellar display.' },
   { id: 'maitre_d_podium', name: "Maître D' Podium", price: 45, category: 'decor', footprint: { w: 1, h: 1 }, seat: false, interaction: 'use', spriteKey: 'maitreDPodium', unlockRequires: null, description: "Polished brass and walnut reservation lectern for the restaurant host." },
   { id: 'grand_piano', name: 'Concert Grand Piano', price: 120, category: 'entertainment', footprint: { w: 2, h: 2 }, seat: true, sitDir: 1, interaction: 'piano', seatOffsets: [{ dx: 0, dy: 0 }], spriteKey: 'grandPiano', unlockRequires: null, description: 'Lacquer ebony grand piano played by resident artists during dinner service.' },
-  { id: 'wall_sconce', name: 'Brass Wall Sconce', price: 25, category: 'lighting', footprint: { w: 1, h: 1 }, seat: false, lightSource: true, interaction: 'toggle_light', emissive: { color: '#ffd27d', radius: 52, intensity: 0.42 }, spriteKey: 'wallSconce', unlockRequires: null, description: 'Vintage fluted brass sconce with glowing warm amber shade.' },
+  { id: 'wall_sconce', name: 'Brass Wall Sconce', price: 25, category: 'lighting', footprint: { w: 1, h: 1 }, seat: false, wallMount: true, lightSource: true, interaction: 'toggle_light', emissive: { color: '#ffd27d', radius: 52, intensity: 0.42 }, spriteKey: 'wallSconce', unlockRequires: null, description: 'Vintage fluted brass sconce with glowing warm amber shade.' },
   { id: 'kitchen_range', name: 'Commercial Stove Range', price: 95, category: 'kitchen_food', footprint: { w: 2, h: 1 }, seat: false, interaction: 'cook_stove', emissive: { color: '#ff6622', radius: 50, intensity: 0.4 }, spriteKey: 'kitchenRange', unlockRequires: null, description: 'Stainless heavy-duty gas range with simmering pots, pans and glowing blue flames.' },
   { id: 'kitchen_prep_table', name: 'Stainless Prep Counter', price: 60, category: 'kitchen_food', footprint: { w: 2, h: 1 }, seat: false, interaction: 'use', spriteKey: 'kitchenPrepTable', unlockRequires: null, description: 'Commercial food-prep station with butcher block, chef knife and mise en place bowls.' },
   { id: 'kitchen_sink', name: 'Commercial Double Sink', price: 65, category: 'kitchen_food', footprint: { w: 2, h: 1 }, seat: false, interaction: 'use', spriteKey: 'kitchenSink', unlockRequires: null, description: 'Deep stainless pot-washing basin with tall goose-neck spray faucet.' },
@@ -567,6 +568,25 @@ export const CATALOGUE = [
   { id: 'changing_room_door', name: 'Changing Room Louvered Door', price: 45, category: 'outdoor_pool', footprint: { w: 1, h: 1 }, seat: false, interaction: 'swimsuit_change', spriteKey: 'changingRoomDoor', unlockRequires: null, description: 'Louvered cedar door to the private changing cubicles. Use to change into or out of your swimsuit.' },
   { id: 'salon_chair', name: 'Salon Styling Chair', price: 55, category: 'seating', footprint: { w: 1, h: 1 }, seat: true, sitDir: 2, interaction: 'salon_styling', seatOffsets: [{ dx: 0, dy: 0 }], spriteKey: 'salonChair', unlockRequires: null, description: 'Hydraulic barber and salon chair for haircuts and styling consultations.' },
   { id: 'massage_bed', name: 'Spa Massage Bed', price: 70, category: 'seating', footprint: { w: 1, h: 2 }, seat: true, sitDir: 0, interaction: 'spa_massage', seatOffsets: [{ dx: 0, dy: 0 }, { dx: 0, dy: 1 }], spriteKey: 'massageBed', unlockRequires: null, description: 'Padded treatment table draped in white linens with lavender aromatherapy.' },
+  { id: 'salon_mirror', name: 'Salon Styling Mirror', price: 40, category: 'decor', footprint: { w: 1, h: 1 }, seat: false, wallMount: true, spriteKey: 'salonMirror', unlockRequires: null, description: 'Gilt-framed styling mirror with a light bar and a vanity shelf of products. Hangs on a wall.' },
+  { id: 'salon_trolley', name: 'Stylist Trolley', price: 20, category: 'decor', footprint: { w: 1, h: 1 }, seat: false, spriteKey: 'salonTrolley', unlockRequires: null, description: 'Rolling three-drawer trolley with a hairdryer and comb on top.' },
+  { id: 'wash_basin', name: 'Shampoo Basin', price: 50, category: 'seating', footprint: { w: 1, h: 1 }, seat: true, interaction: 'sit', seatOffsets: [{ dx: 0, dy: 0 }], spriteKey: 'washBasin', unlockRequires: null, description: 'Reclined shampoo chair with a porcelain wash basin behind it.' },
+  { id: 'hood_dryer', name: 'Hood Dryer Chair', price: 45, category: 'seating', footprint: { w: 1, h: 1 }, seat: true, interaction: 'sit', seatOffsets: [{ dx: 0, dy: 0 }], spriteKey: 'hoodDryer', unlockRequires: null, description: 'Padded salon chair with a retro dome hair dryer on a stand.' },
+  { id: 'product_shelf', name: 'Salon Product Display', price: 45, category: 'decor', footprint: { w: 2, h: 1 }, seat: false, spriteKey: 'productShelf', unlockRequires: null, description: 'Open walnut retail shelving lined with shampoos, oils and styling products.' },
+  { id: 'nail_station', name: 'Manicure Station', price: 50, category: 'tables', footprint: { w: 2, h: 1 }, seat: false, interaction: 'use', spriteKey: 'nailStation', unlockRequires: null, description: 'Pink-topped manicure table with a polish rack, hand cushion and task lamp.' },
+  // v0.14 garden, arcade and restaurant fit-out
+  { id: 'hedge', name: 'Boxwood Hedge', price: 15, category: 'plants', footprint: { w: 1, h: 1 }, seat: false, spriteKey: 'hedge', unlockRequires: null, description: 'A clipped boxwood hedge block. Line several up to divide a garden.' },
+  { id: 'raised_bed', name: 'Herb & Veg Bed', price: 30, category: 'plants', footprint: { w: 2, h: 1 }, seat: false, spriteKey: 'raisedBed', unlockRequires: null, description: 'Raised cedar bed of herbs, lettuces and cherry tomatoes.' },
+  { id: 'stepping_stone', name: 'Stepping Stones', price: 5, category: 'rugs', footprint: { w: 1, h: 1 }, seat: false, flat: true, spriteKey: 'steppingStone', unlockRequires: null, description: 'Flat stones set in gravel for a garden path.' },
+  { id: 'garden_lantern', name: 'Stone Garden Lantern', price: 30, category: 'lighting', footprint: { w: 1, h: 1 }, seat: false, lightSource: true, interaction: 'toggle_light', emissive: { color: '#ffd27d', radius: 48, intensity: 0.4 }, spriteKey: 'gardenLantern', unlockRequires: null, description: 'Carved stone lantern with a warm glow.' },
+  { id: 'bird_bath', name: 'Stone Bird Bath', price: 20, category: 'decor', footprint: { w: 1, h: 1 }, seat: false, spriteKey: 'birdBath', unlockRequires: null, description: 'A shallow stone basin of fresh water on a pedestal.' },
+  { id: 'planter_divider', name: 'Planter Divider', price: 25, category: 'plants', footprint: { w: 2, h: 1 }, seat: false, spriteKey: 'planterDivider', unlockRequires: null, description: 'Low walnut planter of greenery that divides a room into zones.' },
+  { id: 'claw_machine', name: 'Plushie Claw Machine', price: 90, category: 'entertainment', footprint: { w: 1, h: 1 }, seat: false, interaction: 'use', emissive: { color: '#ff8ad4', radius: 50, intensity: 0.36 }, spriteKey: 'clawMachine', unlockRequires: null, description: 'Glass claw crane piled with plush prizes.' },
+  { id: 'prize_counter', name: 'Prize Counter', price: 120, category: 'entertainment', footprint: { w: 3, h: 1 }, seat: false, interaction: 'use', emissive: { color: '#8af4ff', radius: 64, intensity: 0.34 }, spriteKey: 'prizeCounter', unlockRequires: null, description: 'Glass prize case with shelves of plushies and toys behind it.' },
+  { id: 'air_hockey', name: 'Air Hockey Table', price: 80, category: 'entertainment', footprint: { w: 2, h: 1 }, seat: false, interaction: 'use', spriteKey: 'airHockey', unlockRequires: null, description: 'Fast air hockey table with glowing goals and two mallets.' },
+  { id: 'dance_machine', name: 'Dance Machine', price: 110, category: 'entertainment', footprint: { w: 2, h: 2 }, seat: false, interaction: 'use', emissive: { color: '#ff8ad4', radius: 70, intensity: 0.38 }, spriteKey: 'danceMachine', unlockRequires: null, description: 'Light-up arrow dance pad with a big rhythm-game screen.' },
+  { id: 'racing_cabinet', name: 'Racing Cabinet', price: 100, category: 'entertainment', footprint: { w: 1, h: 2 }, seat: false, interaction: 'use', spriteKey: 'racingCabinet', unlockRequires: null, description: 'Sit-down racing game with a bucket seat and steering wheel.' },
+  { id: 'token_machine', name: 'Token Machine', price: 40, category: 'entertainment', footprint: { w: 1, h: 1 }, seat: false, interaction: 'use', spriteKey: 'tokenMachine', unlockRequires: null, description: 'Swaps coins for arcade tokens.' },
   { id: 'spa_partition', name: 'Spa Glass Partition Wall', price: 40, category: 'decor', footprint: { w: 1, h: 1 }, seat: false, spriteKey: 'spaPartition', unlockRequires: null, description: 'Frosted aquamarine glass partition wall with brushed bronze framing.' },
   { id: 'spa_door', name: 'Spa Glass Door Archway', price: 50, category: 'decor', footprint: { w: 2, h: 1 }, seat: false, walkable: true, spriteKey: 'spaDoor', unlockRequires: null, description: 'Arched glass doorway portal leading from the pool deck into the Azure Spa.' },
   { id: 'pergola', name: 'Garden Pergola with Vines', price: 85, category: 'plants', footprint: { w: 2, h: 2 }, seat: false, flat: true, walkable: true, spriteKey: 'pergola', unlockRequires: null, description: 'Timber garden arbor draped with flowering wisteria and jasmine vines.' },
@@ -710,15 +730,87 @@ export const SEED_FURNITURE = {
     { itemId: 'chandelier', x: 27, y: 15, rot: 0 },
     { itemId: 'chandelier', x: 15, y: 25, rot: 0 },
     { itemId: 'chandelier', x: 27, y: 25, rot: 0 },
-    { itemId: 'wall_sconce', x: 2, y: 6, rot: 0 },
-    { itemId: 'wall_sconce', x: 2, y: 14, rot: 0 },
-    { itemId: 'wall_sconce', x: 2, y: 22, rot: 0 },
-    { itemId: 'wall_sconce', x: 2, y: 30, rot: 0 },
+    // on the west wall, between the windows at rows 6 / 14 / 22 / 30
+    { itemId: 'wall_sconce', x: 1, y: 2, rot: 1 },
+    { itemId: 'wall_sconce', x: 1, y: 10, rot: 1 },
+    { itemId: 'wall_sconce', x: 1, y: 18, rot: 1 },
+    { itemId: 'wall_sconce', x: 1, y: 26, rot: 1 },
     // Decor & planters
     { itemId: 'plant', x: 2, y: 2, rot: 0 },
     { itemId: 'plant', x: 32, y: 2, rot: 0 },
     { itemId: 'plant', x: 2, y: 34, rot: 0 },
     { itemId: 'plant', x: 32, y: 32, rot: 0 },
+    // ---- v0.14 restaurant fit-out: waiting area by the host stand, a bar
+    // on the north wall, booth pairs on the west wall, a mix of two-tops and
+    // four-tops in the dining room, and planters screening the kitchen ----
+    // waiting area
+    { itemId: 'sofa', x: 16, y: 3, rot: 0 },
+    { itemId: 'plant', x: 18, y: 5, rot: 0 },
+    { itemId: 'plant', x: 22, y: 5, rot: 0 },
+    // bar (bartender lane behind it along the wall)
+    { itemId: 'bar_counter', x: 23, y: 2, rot: 0 },
+    { itemId: 'bar_counter', x: 26, y: 2, rot: 0 },
+    { itemId: 'stool', x: 23, y: 3, rot: 2 },
+    { itemId: 'stool', x: 24, y: 3, rot: 2 },
+    { itemId: 'stool', x: 25, y: 3, rot: 2 },
+    { itemId: 'stool', x: 26, y: 3, rot: 2 },
+    { itemId: 'stool', x: 27, y: 3, rot: 2 },
+    { itemId: 'stool', x: 28, y: 3, rot: 2 },
+    // booth pairs on the west wall
+    { itemId: 'dining_booth', x: 4, y: 13, rot: 2 },
+    { itemId: 'dining_booth', x: 4, y: 19, rot: 2 },
+    { itemId: 'dining_booth', x: 4, y: 25, rot: 2 },
+    { itemId: 'dining_booth', x: 4, y: 29, rot: 0 },
+    { itemId: 'dining_table', x: 4, y: 30, rot: 0 },
+    { itemId: 'dining_booth', x: 4, y: 31, rot: 2 },
+    // two-tops
+    { itemId: 'cafe_table', x: 10, y: 8, rot: 0 },
+    { itemId: 'dining_chair', x: 9, y: 8, rot: 1 },
+    { itemId: 'dining_chair', x: 11, y: 8, rot: 3 },
+    { itemId: 'cafe_table', x: 16, y: 8, rot: 0 },
+    { itemId: 'dining_chair', x: 15, y: 8, rot: 1 },
+    { itemId: 'dining_chair', x: 17, y: 8, rot: 3 },
+    { itemId: 'cafe_table', x: 23, y: 8, rot: 0 },
+    { itemId: 'dining_chair', x: 22, y: 8, rot: 1 },
+    { itemId: 'dining_chair', x: 24, y: 8, rot: 3 },
+    { itemId: 'cafe_table', x: 28, y: 8, rot: 0 },
+    { itemId: 'dining_chair', x: 27, y: 8, rot: 1 },
+    { itemId: 'dining_chair', x: 29, y: 8, rot: 3 },
+    { itemId: 'cafe_table', x: 10, y: 20, rot: 0 },
+    { itemId: 'dining_chair', x: 9, y: 20, rot: 1 },
+    { itemId: 'dining_chair', x: 11, y: 20, rot: 3 },
+    { itemId: 'cafe_table', x: 28, y: 20, rot: 0 },
+    { itemId: 'dining_chair', x: 27, y: 20, rot: 1 },
+    { itemId: 'dining_chair', x: 29, y: 20, rot: 3 },
+    { itemId: 'cafe_table', x: 10, y: 30, rot: 0 },
+    { itemId: 'dining_chair', x: 9, y: 30, rot: 1 },
+    { itemId: 'dining_chair', x: 11, y: 30, rot: 3 },
+    { itemId: 'cafe_table', x: 17, y: 30, rot: 0 },
+    { itemId: 'dining_chair', x: 16, y: 30, rot: 1 },
+    { itemId: 'dining_chair', x: 18, y: 30, rot: 3 },
+    { itemId: 'cafe_table', x: 24, y: 30, rot: 0 },
+    { itemId: 'dining_chair', x: 23, y: 30, rot: 1 },
+    { itemId: 'dining_chair', x: 25, y: 30, rot: 3 },
+    // four-tops between the round tables
+    { itemId: 'dining_table', x: 20, y: 14, rot: 0 },
+    { itemId: 'dining_chair', x: 20, y: 13, rot: 0 },
+    { itemId: 'dining_chair', x: 21, y: 13, rot: 0 },
+    { itemId: 'dining_chair', x: 20, y: 15, rot: 2 },
+    { itemId: 'dining_chair', x: 21, y: 15, rot: 2 },
+    { itemId: 'dining_table', x: 20, y: 24, rot: 0 },
+    { itemId: 'dining_chair', x: 20, y: 23, rot: 0 },
+    { itemId: 'dining_chair', x: 21, y: 23, rot: 0 },
+    { itemId: 'dining_chair', x: 20, y: 25, rot: 2 },
+    { itemId: 'dining_chair', x: 21, y: 25, rot: 2 },
+    // planters screening the kitchen, with service gaps at the pass and buffet
+    { itemId: 'planter_divider', x: 32, y: 4, rot: 1 },
+    { itemId: 'planter_divider', x: 32, y: 6, rot: 1 },
+    { itemId: 'planter_divider', x: 32, y: 12, rot: 1 },
+    { itemId: 'planter_divider', x: 32, y: 14, rot: 1 },
+    { itemId: 'planter_divider', x: 32, y: 18, rot: 1 },
+    { itemId: 'planter_divider', x: 32, y: 20, rot: 1 },
+    { itemId: 'planter_divider', x: 32, y: 24, rot: 1 },
+    { itemId: 'planter_divider', x: 32, y: 26, rot: 1 },
   ],
   gym: [
     { itemId: 'gym_mirror', x: 2, y: 1, rot: 0 },
@@ -755,9 +847,9 @@ export const SEED_FURNITURE = {
     // Standard Olympic-style lap pool (50m x 25m ratio = 24 x 12 tiles, 4 lanes)
     // Starting blocks with lane numbers 1-4 (rot 0..3)
     { itemId: 'starting_block', x: 7, y: 9, rot: 0 },
-    { itemId: 'starting_block', x: 10, y: 9, rot: 1 },
-    { itemId: 'starting_block', x: 13, y: 9, rot: 2 },
-    { itemId: 'starting_block', x: 16, y: 9, rot: 3 },
+    { itemId: 'starting_block', x: 10, y: 9, rot: 0 },
+    { itemId: 'starting_block', x: 13, y: 9, rot: 0 },
+    { itemId: 'starting_block', x: 16, y: 9, rot: 0 }, // all four face the water
 
     // 12x6 grid of 2x2 blocks = 24 tiles long (y=10..33) by 12 tiles wide (x=6..17)
     { itemId: 'pool_water', x: 6, y: 10, rot: 0 },
@@ -845,10 +937,11 @@ export const SEED_FURNITURE = {
     { itemId: 'pool_water', x: 16, y: 32, rot: 0 },
 
     // Chrome pool exit ladders at deck edge
-    { itemId: 'pool_ladder', x: 5, y: 10, rot: 0 },
-    { itemId: 'pool_ladder', x: 18, y: 10, rot: 0 },
-    { itemId: 'pool_ladder', x: 5, y: 32, rot: 0 },
-    { itemId: 'pool_ladder', x: 18, y: 32, rot: 0 },
+    // ladders face the water: left deck faces right (rot 1), right deck faces left (rot 3)
+    { itemId: 'pool_ladder', x: 5, y: 10, rot: 1 },
+    { itemId: 'pool_ladder', x: 18, y: 10, rot: 3 },
+    { itemId: 'pool_ladder', x: 5, y: 32, rot: 1 },
+    { itemId: 'pool_ladder', x: 18, y: 32, rot: 3 },
 
     // West deck loungers & umbrellas
     { itemId: 'pool_lounger', x: 3, y: 11, rot: 0 },
@@ -895,10 +988,12 @@ export const SEED_FURNITURE = {
 
     // Inside the Enclosed Azure Spa Room (x=26..42)
     // Salon styling station (chairs + vanity mirrors)
-    { itemId: 'salon_chair', x: 30, y: 6, rot: 0 },
-    { itemId: 'salon_chair', x: 34, y: 6, rot: 0 },
-    { itemId: 'gym_mirror', x: 30, y: 5, rot: 0 },
-    { itemId: 'gym_mirror', x: 34, y: 5, rot: 0 },
+    // Salon: styling stations on the north wall, each a chair facing a
+    // wall mirror (more stations, trolleys and basins are appended below)
+    { itemId: 'salon_chair', x: 28, y: 2, rot: 2 },
+    { itemId: 'salon_chair', x: 30, y: 2, rot: 2 },
+    { itemId: 'salon_mirror', x: 28, y: 1, rot: 0 },
+    { itemId: 'salon_mirror', x: 30, y: 1, rot: 0 },
 
     // Salon waiting lounge
     { itemId: 'rug', x: 28, y: 10, rot: 0 },
@@ -916,6 +1011,31 @@ export const SEED_FURNITURE = {
     { itemId: 'plant', x: 26, y: 20, rot: 0 },
     { itemId: 'sauna_cabin', x: 38, y: 22, rot: 0 },
     { itemId: 'towel_rack', x: 41, y: 22, rot: 0 },
+    // ---- v0.14 salon fit-out (appended: seed ids are list positions) ----
+    { itemId: 'salon_mirror', x: 32, y: 1, rot: 0 },
+    { itemId: 'salon_chair', x: 32, y: 2, rot: 2 },
+    { itemId: 'salon_trolley', x: 29, y: 2, rot: 0 },
+    { itemId: 'salon_trolley', x: 31, y: 2, rot: 0 },
+    { itemId: 'salon_trolley', x: 33, y: 2, rot: 0 },
+    { itemId: 'wash_basin', x: 36, y: 1, rot: 0 },
+    { itemId: 'wash_basin', x: 37, y: 1, rot: 0 },
+    { itemId: 'wash_basin', x: 38, y: 1, rot: 0 },
+    { itemId: 'hood_dryer', x: 40, y: 1, rot: 0 },
+    { itemId: 'hood_dryer', x: 41, y: 1, rot: 0 },
+    { itemId: 'plant', x: 42, y: 1, rot: 0 },
+    // waiting lounge
+    { itemId: 'cafe_table', x: 30, y: 10, rot: 0 },
+    { itemId: 'sofa', x: 28, y: 12, rot: 2 },
+    { itemId: 'plant', x: 32, y: 9, rot: 0 },
+    // reception retail and the manicure corner
+    { itemId: 'product_shelf', x: 32, y: 20, rot: 0 },
+    { itemId: 'nail_station', x: 36, y: 17, rot: 0 },
+    { itemId: 'stool', x: 36, y: 18, rot: 0 },
+    { itemId: 'stool', x: 37, y: 18, rot: 0 },
+    { itemId: 'water_cooler', x: 25, y: 12, rot: 1 },
+    { itemId: 'plant', x: 25, y: 27, rot: 0 },
+    { itemId: 'plant', x: 34, y: 27, rot: 0 },
+    { itemId: 'plant', x: 42, y: 27, rot: 0 },
   ],
   arcade: [
     { itemId: 'arcade_snake_1', x: 2, y: 2, rot: 0 },
@@ -927,7 +1047,7 @@ export const SEED_FURNITURE = {
     { itemId: 'karaoke_machine', x: 16, y: 2, rot: 0 },
     { itemId: 'jukebox', x: 18, y: 2, rot: 0 },
     { itemId: 'capsule_dispenser', x: 2, y: 6, rot: 0 },
-    { itemId: 'neon_sign', x: 17, y: 6, rot: 0 },
+    { itemId: 'neon_sign', x: 17, y: 1, rot: 0 }, // on the north wall above the karaoke machine and jukebox
     { itemId: 'arcade_leaderboard', x: 6, y: 6, rot: 0 },
     { itemId: 'pool_table', x: 9, y: 9, rot: 0 },
     { itemId: 'bar_counter', x: 14, y: 11, rot: 0 },
@@ -936,6 +1056,26 @@ export const SEED_FURNITURE = {
     { itemId: 'rug', x: 3, y: 10, rot: 0 },
     { itemId: 'sofa', x: 3, y: 10, rot: 0 },
     { itemId: 'cafe_table', x: 3, y: 12, rot: 0 },
+    // ---- v0.14 arcade fit-out: wall rows plus a central island so players
+    // walk a loop; prize counter and token machine near the door ----
+    { itemId: 'prize_counter', x: 19, y: 1, rot: 0 },
+    { itemId: 'token_machine', x: 11, y: 1, rot: 0 },
+    { itemId: 'claw_machine', x: 1, y: 3, rot: 1 },
+    { itemId: 'claw_machine', x: 1, y: 4, rot: 1 },
+    { itemId: 'claw_machine', x: 1, y: 5, rot: 1 },
+    { itemId: 'neon_sign', x: 1, y: 8, rot: 1 },
+    // racing bank island
+    { itemId: 'racing_cabinet', x: 9, y: 5, rot: 0 },
+    { itemId: 'racing_cabinet', x: 10, y: 5, rot: 0 },
+    { itemId: 'racing_cabinet', x: 11, y: 5, rot: 0 },
+    { itemId: 'air_hockey', x: 13, y: 7, rot: 0 },
+    { itemId: 'dance_machine', x: 16, y: 5, rot: 0 },
+    { itemId: 'claw_machine', x: 11, y: 12, rot: 0 },
+    { itemId: 'claw_machine', x: 12, y: 12, rot: 0 },
+    // snack corner
+    { itemId: 'stool', x: 16, y: 12, rot: 0 },
+    { itemId: 'stool', x: 2, y: 12, rot: 1 },
+    { itemId: 'stool', x: 4, y: 12, rot: 3 },
   ],
   library: [
     // North wall bookshelves & decor
@@ -1009,6 +1149,53 @@ export const SEED_FURNITURE = {
     { itemId: 'telescope', x: 16, y: 14, rot: 0 },
     { itemId: 'flower_planter', x: 12, y: 14, rot: 0 },
     { itemId: 'sky_viewer_singapore', x: 18, y: 16, rot: 0 },
+    // ---- v0.14 garden fit-out: zones divided by hedges, a stone path,
+    // a quiet koi corner, a kitchen garden, a shaded lounge and a sun deck ----
+    // path from the lobby door, and from the rooftop door to the pergola
+    { itemId: 'stepping_stone', x: 8, y: 3, rot: 0 },
+    { itemId: 'stepping_stone', x: 8, y: 4, rot: 0 },
+    { itemId: 'stepping_stone', x: 9, y: 5, rot: 0 },
+    { itemId: 'stepping_stone', x: 9, y: 6, rot: 0 },
+    { itemId: 'stepping_stone', x: 9, y: 8, rot: 0 },
+    { itemId: 'stepping_stone', x: 9, y: 9, rot: 0 },
+    { itemId: 'stepping_stone', x: 10, y: 10, rot: 0 },
+    { itemId: 'stepping_stone', x: 10, y: 11, rot: 0 },
+    { itemId: 'stepping_stone', x: 10, y: 12, rot: 0 },
+    { itemId: 'stepping_stone', x: 10, y: 13, rot: 0 },
+    { itemId: 'stepping_stone', x: 10, y: 15, rot: 0 },
+    { itemId: 'stepping_stone', x: 14, y: 3, rot: 0 },
+    { itemId: 'stepping_stone', x: 14, y: 5, rot: 0 },
+    { itemId: 'stepping_stone', x: 14, y: 6, rot: 0 },
+    { itemId: 'stepping_stone', x: 14, y: 8, rot: 0 },
+    // hedge screening the quiet koi corner from the path
+    { itemId: 'hedge', x: 7, y: 6, rot: 0 },
+    { itemId: 'hedge', x: 7, y: 7, rot: 0 },
+    { itemId: 'hedge', x: 7, y: 8, rot: 0 },
+    { itemId: 'hedge', x: 7, y: 11, rot: 0 },
+    { itemId: 'hedge', x: 7, y: 12, rot: 0 },
+    { itemId: 'garden_lantern', x: 2, y: 8, rot: 0 },
+    { itemId: 'garden_lantern', x: 6, y: 9, rot: 0 },
+    { itemId: 'bird_bath', x: 2, y: 12, rot: 0 },
+    // kitchen garden
+    { itemId: 'raised_bed', x: 3, y: 13, rot: 0 },
+    { itemId: 'raised_bed', x: 2, y: 16, rot: 0 },
+    { itemId: 'raised_bed', x: 5, y: 16, rot: 0 },
+    // shaded lounge under the pergola
+    { itemId: 'cafe_table', x: 15, y: 11, rot: 0 },
+    { itemId: 'deckchair', x: 14, y: 11, rot: 1 },
+    { itemId: 'deckchair', x: 15, y: 10, rot: 0 },
+    { itemId: 'planter_divider', x: 12, y: 9, rot: 1 },
+    { itemId: 'garden_lantern', x: 17, y: 9, rot: 0 },
+    // sun deck facing the view
+    { itemId: 'pool_lounger', x: 14, y: 15, rot: 0 },
+    { itemId: 'pool_lounger', x: 15, y: 15, rot: 0 },
+    { itemId: 'pool_umbrella', x: 16, y: 16, rot: 0 },
+    { itemId: 'hedge', x: 11, y: 16, rot: 0 },
+    { itemId: 'hedge', x: 11, y: 17, rot: 0 },
+    // entrance planting
+    { itemId: 'planter_divider', x: 10, y: 2, rot: 0 },
+    { itemId: 'garden_lantern', x: 16, y: 2, rot: 0 },
+    { itemId: 'garden_lantern', x: 4, y: 2, rot: 0 },
   ],
   rooftop: [
     { itemId: 'pool_water', x: 16, y: 3, rot: 0 },
@@ -1382,10 +1569,12 @@ export const NPCS = [
     color: '#c06c84',
     personality: 'flamboyant salon artist',
     room: 'pool',
-    home: { x: 30, y: 7 },
+    home: { x: 30, y: 4 },
+    // stands behind each styling chair in turn
     routine: [
-      { x: 30, y: 6, activity: 'interact', dwell: [8000, 15000] },
-      { x: 34, y: 6, activity: 'interact', dwell: [8000, 15000] },
+      { x: 28, y: 3, dwell: [8000, 15000] },
+      { x: 30, y: 3, dwell: [8000, 15000] },
+      { x: 32, y: 3, dwell: [8000, 15000] },
     ],
     greetLines: ['Bonjour darling! Looking for a fabulous new look?', 'Step into my salon chair on Floor 5!'],
     ambientLines: [
@@ -1455,6 +1644,7 @@ export const NPCS = [
     home: { x: 29, y: 19 },
     routine: [
       { x: 28, y: 20, activity: 'interact', dwell: [10000, 20000] },
+      { x: 36, y: 16, dwell: [6000, 12000] }, // manicure station, technician side
       { x: 40, y: 22, dwell: [3000, 6000] },
     ],
     greetLines: ['Welcome to Azure Spa & Salon.', 'Appointments for styling and massage are always available.'],
@@ -1957,6 +2147,14 @@ export const QUESTS = [
     target: 20,
     reward: { coins: 300, unlock: 'gumball_trophy' },
   },
+  // v0.14 quests
+  { id: 'quest_laps', title: 'Lap Swimmer', description: 'Swim 3 laps of the Olympic pool.', type: 'swim_laps', target: 3, reward: { coins: 60, unlock: null } },
+  { id: 'quest_regular', title: 'Regular Guest', description: 'Check in on 3 days in a row.', type: 'checkin_streak', target: 3, reward: { coins: 80, unlock: null } },
+  { id: 'quest_loyal', title: 'Loyal Guest', description: 'Check in on 7 days in a row.', type: 'checkin_streak', target: 7, reward: { coins: 200, unlock: null } },
+  { id: 'quest_style', title: 'Fresh Look', description: 'Get a new style at the Azure Salon.', type: 'salon_style', target: 1, reward: { coins: 40, unlock: null } },
+  { id: 'quest_spa', title: 'Spa Day', description: 'Unwind with a massage at the spa.', type: 'massage', target: 1, reward: { coins: 40, unlock: null } },
+  { id: 'quest_arcade', title: 'High Scorer', description: 'Play 3 arcade games.', type: 'arcade_play', target: 3, reward: { coins: 60, unlock: null } },
+  { id: 'quest_gumball_fan', title: 'Gumball Fan', description: 'Pull 10 gumballs from the capsule machine.', type: 'gumball_pulls', target: 10, reward: { coins: 80, unlock: null } },
 ];
 
 export const STARTING_COINS = 120;

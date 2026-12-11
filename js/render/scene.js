@@ -15,7 +15,7 @@ import { buildCity, createSky } from './city.js';
 import { sortDrawables, furnitureBox, entityBox } from '../depthSort.js';
 import { LOOKS } from '../looks.js';
 import { faceFor, IRIS_SHAPES } from '../faces.js';
-import { poseFor, LIE_SURFACE } from '../poses.js';
+import { poseFor, LIE_SURFACE, lieOffset, lateralTowardCentre } from '../poses.js';
 import { validateAvatarLook, DEFAULT_PLAYER_LOOK } from '../avatar.js';
 
 TextureStyle.defaultOptions.scaleMode = 'nearest';
@@ -120,9 +120,11 @@ export async function initRenderer(host, beforeEl) {
   layers.overhead = new Container();
   layers.frontRails = new Container();
   layers.glow = new Container();
+  // Light pools sit on the floor, under walls, furniture and people: drawn on
+  // top they washed out the lower half of every lit cabinet and anyone near it.
   layers.world.addChild(
-    layers.city, layers.floor, layers.floorDecor, layers.overlay, layers.walls,
-    layers.sorted, layers.frontRails, layers.overhead, layers.glow,
+    layers.city, layers.floor, layers.floorDecor, layers.overlay, layers.glow, layers.walls,
+    layers.sorted, layers.frontRails, layers.overhead,
   );
   layers.labels = new Container();
   app.stage.addChild(sky.node, layers.world, layers.labels);
@@ -600,7 +602,7 @@ export function renderRoom(opts) {
   }
   if (poolItems.length) {
     const pool = buildPool(poolItems, originX, originY);
-    const f = Math.floor(now / 160) % WATER_FRAMES;
+    const f = Math.floor(now / 320) % WATER_FRAMES; // slow, calm swell
     for (const w of pool.water) w.texture = tex[`water/frame${f}_${w.parity}`];
     flats.unshift(pool.node);
   } else if (poolRec) {
@@ -623,9 +625,20 @@ export function renderRoom(opts) {
       entityNodes.set(e.id, rec);
     }
     updateEntityNode(rec.node, e, now, furnitureById);
-    const { sx, sy } = tileToScreen(e.x, e.y, originX, originY);
+    let ex = e.x; let ey = e.y;
+    if (e.lying) {
+      const bed = furnitureById.get(e.sittingInstanceId || e.sitting);
+      let toward = 0;
+      if (bed?.footprint) {
+        // footprints here are already rotated (see main.js)
+        toward = lateralTowardCentre(e.dir, e.x, e.y, bed.x + (bed.footprint.w - 1) / 2, bed.y + (bed.footprint.h - 1) / 2);
+      }
+      const [ox, oy] = lieOffset(bed?.itemId, e.dir, toward);
+      ex += ox; ey += oy;
+    }
+    const { sx, sy } = tileToScreen(ex, ey, originX, originY);
     rec.node.position.set(Math.round(sx), Math.round(sy));
-    const d = { id: `e:${e.id}`, node: rec.node, box: entityBox(e.x, e.y), entity: e };
+    const d = { id: `e:${e.id}`, node: rec.node, box: entityBox(ex, ey), entity: e };
     if (e.sitting && e.sittingInstanceId) seatOf.set(e.sittingInstanceId, d);
     drawables.push(d);
 
@@ -763,7 +776,14 @@ function updateGlows(placedFurniture, originX, originY, lightsOn, strength) {
         layers.glow.addChild(sp);
         glowNodes.set(id, sp);
       }
-      const { sx, sy } = tileToScreen(f.x + f.footprint.w / 2 - 0.5, f.y + f.footprint.h / 2 - 0.5, originX, originY);
+      let gx = f.x + f.footprint.w / 2 - 0.5;
+      let gy = f.y + f.footprint.h / 2 - 0.5;
+      if (item.wallMount) {
+        // a wall light pools on the floor in front of the wall
+        const r4 = ((f.rot || 0) % 4 + 4) % 4;
+        if (r4 === 0) gy += 0.6; else if (r4 === 1) gx += 0.6;
+      }
+      const { sx, sy } = tileToScreen(gx, gy, originX, originY);
       sp.position.set(Math.round(sx), Math.round(sy));
       sp.scale.set((em.radius || 60) / 48);
       sp.tint = hexNum(em.color, 0xffe29a);
